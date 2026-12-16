@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+{% block title %}Rewards{% endblock %}
+{% block page_title %}Rewards Management{% endblock %}
+{% block page_subtitle %}Manage available rewards{% endblock %}
+{% block admin_content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="card-body">
+                <h5 style="font-weight: 700; margin-bottom: 1rem;">Add New Reward</h5>
+                <form method="POST">
+                    <div class="form-floating-custom">
+                        <label>Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-floating-custom">
+                        <label>Description</label>
+                        <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-floating-custom">
+                                <label>Points Cost</label>
+                                <input type="number" name="points_cost" class="form-control" min="1" required>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-floating-custom">
+                                <label>Stock</label>
+                                <input type="number" name="stock" class="form-control" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-floating-custom">
+                        <label>Category</label>
+                        <select name="category" class="form-control">
+                            <option>Eco-Products</option>
+                            <option>Plants</option>
+                            <option>Vouchers</option>
+                            <option>Stationery</option>
+                            <option>Certificates</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100">Add Reward</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table-custom w-100">
+                        <thead><tr><th>Name</th><th>Category</th><th>Points</th><th>Stock</th><th>Status</th></tr></thead>
+                        <tbody>
+                            {% for r in rewards %}
+                                <tr>
+                                    <td><strong>{{ r.name }}</strong><br><small style="color: var(--text-muted);">{{ r.description }}</small></td>
+                                    <td>{{ r.category }}</td>
+                                    <td><strong style="color: var(--primary);">{{ r.points_cost }}</strong></td>
+                                    <td>{{ r.stock }}</td>
+                                    <td><span class="badge-custom {% if r.active and r.stock > 0 %}badge-approved{% else %}badge-rejected{% endif %}">{% if r.active and r.stock > 0 %}Active{% else %}Out of stock{% endif %}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

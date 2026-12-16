@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}QR Verification{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container" style="max-width: 600px;">
+        <div class="card-custom text-center">
+            <div class="card-body">
+                {% if sub %}
+                    <div style="font-size: 4rem; color: var(--success);">✅</div>
+                    <h3 style="font-weight: 800;">Submission Verified</h3>
+                    <p style="color: var(--text-muted);">QR Code: <code>{{ qr_code }}</code></p>
+                    <hr>
+                    <div class="text-start">
+                        <p><strong>User:</strong> {{ sub.full_name }}</p>
+                        <p><strong>Category:</strong> {{ sub.category_name }}</p>
+                        <p><strong>Weight:</strong> {{ sub.weight_kg }} kg</p>
+                        <p><strong>Location:</strong> {{ sub.location }}</p>
+                        <p><strong>Status:</strong> <span class="badge-custom badge-{{ sub.status|lower }}">{{ sub.status }}</span></p>
+                        <p><strong>Date:</strong> {{ sub.created_at[:10] }}</p>
+                    </div>
+                {% else %}
+                    <div style="font-size: 4rem; color: var(--danger);">❌</div>
+                    <h3 style="font-weight: 800;">Invalid QR Code</h3>
+                    <p style="color: var(--text-muted);">This QR code could not be verified.</p>
+                {% endif %}
+                <a href="{{ url_for('index') }}" class="btn btn-primary-custom mt-3">Go Home</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

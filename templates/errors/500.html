@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Server Error{% endblock %}
+{% block content %}
+<section class="section text-center">
+    <div class="container">
+        <div style="font-size: 8rem; color: var(--danger);">500</div>
+        <h2 style="font-weight: 800;">Something went wrong</h2>
+        <p style="color: var(--text-muted);">Please try again later.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary-custom">Go Home</a>
+    </div>
+</section>
+{% endblock %}

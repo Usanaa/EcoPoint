@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Manage all platform users{% endblock %}
+{% block admin_content %}
+<div class="card-custom">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table-custom w-100">
+                <thead>
+                    <tr><th>User</th><th>Email</th><th>Organization</th><th>Role</th><th>Points</th><th>Recycled</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">{{ u.full_name[0] }}</div>
+                                    <div>
+                                        <div style="font-weight: 600;">{{ u.full_name }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ u.reg_number }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ u.college_email }}</td>
+                            <td>{{ u.organization }}</td>
+                            <td><span class="badge-custom {% if u.role == 'admin' %}badge-approved{% elif u.role == 'suspended' %}badge-rejected{% else %}badge-pending{% endif %}">{{ u.role }}</span></td>
+                            <td><strong style="color: var(--primary);">{{ "%.0f"|format(u.eco_points) }}</strong></td>
+                            <td>{{ "%.1f"|format(u.total_recycled_kg) }} kg</td>
+                            <td>
+                                {% if u.role != 'admin' %}
+                                    <a href="{{ url_for('toggle_user', user_id=u.id) }}" class="btn btn-sm btn-outline-custom" onclick="return confirmAction('Toggle user status?')">
+                                        {% if u.role == 'suspended' %}Activate{% else %}Suspend{% endif %}
+                                    </a>
+                                {% else %}-{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

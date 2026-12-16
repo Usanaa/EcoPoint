@@ -1,0 +1,128 @@
+{% extends "admin/base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block admin_content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value">{{ stats.total_submissions }}</div>
+            <div class="stat-label">Total Submissions</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value">{{ stats.pending }}</div>
+            <div class="stat-label">Pending Review</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon">♻️</div>
+            <div class="stat-value">{{ stats.total_recycled }} kg</div>
+            <div class="stat-label">Total Recycled</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">{{ stats.approved }}</div>
+            <div class="stat-label">Approved</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon">🎁</div>
+            <div class="stat-value">{{ stats.total_redemptions }}</div>
+            <div class="stat-label">Redemptions</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-value">{{ stats.total_orgs }}</div>
+            <div class="stat-label">Organizations</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon">📍</div>
+            <div class="stat-value">{{ stats.total_centers }}</div>
+            <div class="stat-label">Collection Centers</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card-custom">
+            <div class="card-body">
+                <h5 style="font-weight: 700; margin-bottom: 1rem;">Monthly Trends</h5>
+                <div style="height: 320px;"><canvas id="adminMonthlyChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="card-body">
+                <h5 style="font-weight: 700; margin-bottom: 1rem;">Category Distribution</h5>
+                <div style="height: 320px;"><canvas id="adminCategoryChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-custom">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 style="font-weight: 700; margin: 0;">Recent Submissions</h5>
+            <a href="{{ url_for('admin_submissions') }}" class="btn btn-sm btn-outline-custom">View All</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table-custom w-100">
+                <thead>
+                    <tr><th>User</th><th>Category</th><th>Weight</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in recent %}
+                        <tr>
+                            <td>{{ s.full_name }}</td>
+                            <td>{{ s.category_name }}</td>
+                            <td>{{ s.weight_kg }} kg</td>
+                            <td>{{ s.created_at[:10] }}</td>
+                            <td><span class="badge-custom badge-{{ s.status|lower }}">{{ s.status }}</span></td>
+                            <td>
+                                {% if s.status == 'Pending' %}
+                                    <a href="{{ url_for('moderate_submission', action='approve', sub_id=s.id) }}" class="btn btn-sm" style="background: var(--success); color: #fff;" onclick="return confirmAction('Approve this submission?')">✓</a>
+                                    <a href="{{ url_for('moderate_submission', action='reject', sub_id=s.id) }}" class="btn btn-sm" style="background: var(--danger); color: #fff;" onclick="return confirmAction('Reject this submission?')">✗</a>
+                                {% else %}-{% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    window.adminMonthlyData = {
+        labels: [{% for m in monthly %}'{{ m.month }}',{% endfor %}],
+        kg: [{% for m in monthly %}{{ m.total_kg }},{% endfor %}],
+        count: [{% for m in monthly %}{{ m.count }},{% endfor %}]
+    };
+    window.adminCategoryData = {
+        labels: [{% for c in category_dist %}'{{ c.name }}',{% endfor %}],
+        values: [{% for c in category_dist %}{{ c.total_kg }},{% endfor %}]
+    };
+</script>
+{% endblock %}

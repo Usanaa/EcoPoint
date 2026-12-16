@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Rewards Store{% endblock %}
+{% block content %}
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-leaf"></i> EcoPoints</div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('dashboard') }}"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="{{ url_for('submit_recycling') }}"><span class="icon">♻️</span> Submit Recycling</a></li>
+            <li><a href="{{ url_for('my_submissions') }}"><span class="icon">📦</span> My Submissions</a></li>
+            <li><a href="{{ url_for('points_history') }}"><span class="icon">💰</span> Points History</a></li>
+            <li><a href="{{ url_for('rewards_store') }}" class="active"><span class="icon">🎁</span> Rewards Store</a></li>
+            <li><a href="{{ url_for('leaderboard') }}"><span class="icon">🏆</span> Leaderboard</a></li>
+            <li><a href="{{ url_for('profile') }}"><span class="icon">👤</span> Profile</a></li>
+            <li><a href="{{ url_for('logout') }}"><span class="icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1>Rewards Store</h1>
+                <div class="breadcrumb-text">Redeem your EcoPoints for amazing rewards</div>
+            </div>
+            <div class="stat-card" style="padding: 1rem 1.5rem;">
+                <div style="color: var(--text-muted); font-size: 0.8rem;">Your Balance</div>
+                <div style="font-weight: 800; font-size: 1.5rem; color: var(--primary);">{{ "%.0f"|format(user_points) }} pts</div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for r in rewards %}
+                <div class="col-lg-3 col-md-4 col-6">
+                    <div class="reward-card h-100">
+                        <div class="reward-img">
+                            {% if r.category == 'Eco-Products' %}🌱
+                            {% elif r.category == 'Plants' %}🪴
+                            {% elif r.category == 'Vouchers' %}🎟️
+                            {% elif r.category == 'Stationery' %}📓
+                            {% elif r.category == 'Certificates' %}📜
+                            {% else %}🎁{% endif %}
+                        </div>
+                        <div class="reward-body">
+                            <h6 style="font-weight: 700; margin-bottom: 0.5rem;">{{ r.name }}</h6>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">{{ r.description }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="reward-points">{{ r.points_cost }} pts</span>
+                                <form method="POST" action="{{ url_for('redeem_reward', reward_id=r.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-primary-custom" {% if user_points < r.points_cost %}disabled{% endif %}>
+                                        {% if user_points >= r.points_cost %}Redeem{% else %}Need more{% endif %}
+                                    </button>
+                                </form>
+                            </div>
+                            <small style="color: var(--text-muted); margin-top: 0.5rem; display: block;">{{ r.stock }} in stock</small>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12"><p class="text-center py-4">No rewards available.</p></div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

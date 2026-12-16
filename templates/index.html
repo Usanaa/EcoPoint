@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1>Recycle Smarter.<br>Earn Greener. 🌱</h1>
+                <p class="lead">Join EcoPoints — the smart rewards platform that turns your recycling efforts into real rewards, achievements, and a healthier planet.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('register') }}" class="btn btn-light-custom btn-lg"><i class="fas fa-rocket"></i> Get Started</a>
+                    <a href="{{ url_for('about') }}" class="btn btn-outline-custom btn-lg" style="border-color: #fff; color: #fff;">Learn More</a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <div style="font-size: 14rem; opacity: 0.9;">♻️</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Our Impact</h2>
+            <p class="section-subtitle">Together, we're making a difference</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value">{{ stats.total_users or 0 }}</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon">♻️</div>
+                    <div class="stat-value">{{ stats.total_recycled or 0 }} kg</div>
+                    <div class="stat-label">Waste Recycled</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value">{{ stats.total_submissions or 0 }}</div>
+                    <div class="stat-label">Submissions</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon">📍</div>
+                    <div class="stat-value">{{ stats.total_centers or 0 }}</div>
+                    <div class="stat-label">Collection Centers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background: var(--bg-secondary);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">Three simple steps to start earning</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card-custom text-center h-100">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto">📝</div>
+                        <h4>1. Register</h4>
+                        <p style="color: var(--text-secondary);">Create your account as a student, employee, or individual. Join your college, company, or organization.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom text-center h-100">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto">♻️</div>
+                        <h4>2. Recycle</h4>
+                        <p style="color: var(--text-secondary);">Submit your recyclable materials — plastic, paper, e-waste, and more. Get verified by our team.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom text-center h-100">
+                    <div class="card-body">
+                        <div class="feature-icon mx-auto">🎁</div>
+                        <h4>3. Earn Rewards</h4>
+                        <p style="color: var(--text-secondary);">Earn EcoPoints for every verified submission. Redeem them for eco-friendly products and vouchers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Features</h2>
+            <p class="section-subtitle">Everything you need for sustainable recycling</p>
+        </div>
+        <div class="row g-4">
+            {% set features = [
+                ('🏆', 'Leaderboards', 'Compete with peers, departments, and organizations'),
+                ('🎯', 'Challenges', 'Daily, weekly, and monthly recycling challenges'),
+                ('🏅', 'Achievements', 'Earn badges for milestones and streaks'),
+                ('📊', 'Analytics', 'Track your environmental impact in real-time'),
+                ('📍', 'Collection Centers', 'Find nearby recycling drop-off points'),
+                ('📱', 'QR Verification', 'Scan QR codes for instant verification'),
+                ('🎁', 'Rewards Store', 'Redeem points for eco-friendly products'),
+                ('📄', 'Reports', 'Generate PDF reports of your recycling journey')
+            ] %}
+            {% for icon, title, desc in features %}
+                <div class="col-md-3 col-6">
+                    <div class="card-custom h-100">
+                        <div class="card-body">
+                            <div class="feature-icon">{{ icon }}</div>
+                            <h5>{{ title }}</h5>
+                            <p class="mb-0" style="color: var(--text-secondary); font-size: 0.9rem;">{{ desc }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background: var(--gradient); color: #fff;">
+    <div class="container text-center">
+        <h2 style="font-weight: 800; font-size: 2.5rem;">Ready to Make a Difference?</h2>
+        <p class="lead mb-4">Join thousands of eco-warriors already earning rewards for recycling.</p>
+        <a href="{{ url_for('register') }}" class="btn btn-light-custom btn-lg"><i class="fas fa-leaf"></i> Start Your Journey</a>
+    </div>
+</section>
+{% endblock %}

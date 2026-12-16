@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-leaf"></i> EcoPoints</div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('dashboard') }}"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="{{ url_for('submit_recycling') }}"><span class="icon">♻️</span> Submit Recycling</a></li>
+            <li><a href="{{ url_for('my_submissions') }}"><span class="icon">📦</span> My Submissions</a></li>
+            <li><a href="{{ url_for('points_history') }}"><span class="icon">💰</span> Points History</a></li>
+            <li><a href="{{ url_for('rewards_store') }}"><span class="icon">🎁</span> Rewards Store</a></li>
+            <li><a href="{{ url_for('leaderboard') }}"><span class="icon">🏆</span> Leaderboard</a></li>
+            <li><a href="{{ url_for('challenges') }}"><span class="icon">🎯</span> Challenges</a></li>
+            <li><a href="{{ url_for('profile') }}" class="active"><span class="icon">👤</span> Profile</a></li>
+            <li><a href="{{ url_for('change_password') }}"><span class="icon">🔒</span> Change Password</a></li>
+            <li><a href="{{ url_for('logout') }}"><span class="icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>My Profile</h1>
+            <div class="breadcrumb-text">Manage your account information</div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card-custom text-center">
+                    <div class="card-body">
+                        <div class="avatar avatar-lg mx-auto mb-3" style="width: 120px; height: 120px; font-size: 3rem;">
+                            {% if user.profile_pic and user.profile_pic != 'default.png' %}
+                                <img src="{{ url_for('static', filename='uploads/' + user.profile_pic) }}">
+                            {% else %}{{ user.full_name[0] }}{% endif %}
+                        </div>
+                        <h4 style="font-weight: 700;">{{ user.full_name }}</h4>
+                        <p style="color: var(--text-muted);">{{ user.designation or 'Member' }}</p>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">{{ user.department or '' }}<br>{{ user.organization }}</p>
+                        <hr>
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div style="font-weight: 800; color: var(--primary); font-size: 1.25rem;">{{ "%.0f"|format(user.eco_points) }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Points</div>
+                            </div>
+                            <div class="col-4">
+                                <div style="font-weight: 800; color: var(--primary); font-size: 1.25rem;">{{ "%.1f"|format(user.total_recycled_kg) }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">kg Recycled</div>
+                            </div>
+                            <div class="col-4">
+                                <div style="font-weight: 800; color: var(--primary); font-size: 1.25rem;">{{ user.streak }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Day Streak</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 style="font-weight: 700; margin-bottom: 1.5rem;">Edit Profile</h5>
+                        <form method="POST" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating-custom">
+                                        <label>Full Name</label>
+                                        <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating-custom">
+                                        <label>Phone</label>
+                                        <input type="tel" name="phone" class="form-control" value="{{ user.phone }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating-custom">
+                                        <label>Organization Email</label>
+                                        <input type="email" class="form-control" value="{{ user.college_email }}" disabled>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating-custom">
+                                        <label>Personal Email</label>
+                                        <input type="email" name="personal_email" class="form-control" value="{{ user.personal_email }}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-floating-custom">
+                                <label>Profile Picture</label>
+                                <input type="file" name="profile_pic" class="form-control" accept="image/*">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating-custom">
+                                        <label>Organization</label>
+                                        <input type="text" class="form-control" value="{{ user.organization }}" disabled>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating-custom">
+                                        <label>Register Number</label>
+                                        <input type="text" class="form-control" value="{{ user.reg_number }}" disabled>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary-custom">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+
+                {% if achievements %}
+                <div class="card-custom mt-4">
+                    <div class="card-body">
+                        <h5 style="font-weight: 700; margin-bottom: 1rem;">🏅 Achievements</h5>
+                        <div>
+                            {% for a in achievements %}
+                                <div class="achievement-badge">
+                                    <div class="badge-icon">🏆</div>
+                                    <div>
+                                        <div style="font-weight: 600;">{{ a.badge_name }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ a.description }}</div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

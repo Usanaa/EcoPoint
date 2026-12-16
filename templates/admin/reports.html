@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block page_subtitle %}Organization-wise performance reports{% endblock %}
+{% block admin_content %}
+<div class="card-custom">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 style="font-weight: 700; margin: 0;">Organization Performance</h5>
+            <button class="btn btn-outline-custom btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+        </div>
+        <div class="table-responsive">
+            <table class="table-custom w-100">
+                <thead><tr><th>Organization</th><th>Type</th><th>Users</th><th>Total Recycled</th><th>Total Points</th></tr></thead>
+                <tbody>
+                    {% for o in org_stats %}
+                        <tr>
+                            <td><strong>{{ o.organization or 'Unassigned' }}</strong></td>
+                            <td>{{ o.org_type or '-' }}</td>
+                            <td>{{ o.users }}</td>
+                            <td>{{ o.total_kg }} kg</td>
+                            <td><strong style="color: var(--primary);">{{ o.total_points }}</strong></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-leaf"></i> EcoPoints</div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('dashboard') }}"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="{{ url_for('submit_recycling') }}"><span class="icon">♻️</span> Submit Recycling</a></li>
+            <li><a href="{{ url_for('my_submissions') }}"><span class="icon">📦</span> My Submissions</a></li>
+            <li><a href="{{ url_for('points_history') }}"><span class="icon">💰</span> Points History</a></li>
+            <li><a href="{{ url_for('rewards_store') }}"><span class="icon">🎁</span> Rewards Store</a></li>
+            <li><a href="{{ url_for('leaderboard') }}" class="active"><span class="icon">🏆</span> Leaderboard</a></li>
+            <li><a href="{{ url_for('profile') }}"><span class="icon">👤</span> Profile</a></li>
+            <li><a href="{{ url_for('logout') }}"><span class="icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>🏆 Leaderboard</h1>
+            <div class="breadcrumb-text">See who's leading the green revolution</div>
+        </div>
+
+        <!-- TOP 3 -->
+        <div class="row g-3 mb-4">
+            {% for u in overall[:3] %}
+                <div class="col-md-4">
+                    <div class="card-custom text-center" style="padding: 2rem;">
+                        <div class="leaderboard-rank mx-auto {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% else %}bronze{% endif %}" style="width: 70px; height: 70px; font-size: 1.5rem; margin-bottom: 1rem;">
+                            {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% else %}🥉{% endif %}
+                        </div>
+                        <div class="avatar avatar-lg mx-auto mb-2">
+                            {% if u.profile_pic and u.profile_pic != 'default.png' %}
+                                <img src="{{ url_for('static', filename='uploads/' + u.profile_pic) }}">
+                            {% else %}{{ u.full_name[0] }}{% endif %}
+                        </div>
+                        <h5 style="font-weight: 700; margin: 0;">{{ u.full_name }}</h5>
+                        <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">{{ u.organization or 'Individual' }}</p>
+                        <div style="font-weight: 800; font-size: 1.5rem; color: var(--primary); margin-top: 0.5rem;">{{ "%.0f"|format(u.eco_points) }} pts</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- OVERALL RANKING -->
+        <div class="card-custom mb-4">
+            <div class="card-body">
+                <h5 style="font-weight: 700; margin-bottom: 1rem;">Overall Ranking</h5>
+                <div class="table-responsive">
+                    <table class="table-custom w-100">
+                        <thead>
+                            <tr><th>Rank</th><th>User</th><th>Organization</th><th>Total Recycled</th><th>Points</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for u in overall %}
+                                <tr>
+                                    <td><strong>#{{ loop.index }}</strong></td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">{{ u.full_name[0] }}</div>
+                                            {{ u.full_name }}
+                                        </div>
+                                    </td>
+                                    <td>{{ u.organization or u.org_name or '-' }}</td>
+                                    <td>{{ "%.1f"|format(u.total_recycled_kg) }} kg</td>
+                                    <td><strong style="color: var(--primary);">{{ "%.0f"|format(u.eco_points) }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- ORGANIZATION RANKING -->
+            <div class="col-lg-6">
+                <div class="card-custom h-100">
+                    <div class="card-body">
+                        <h5 style="font-weight: 700; margin-bottom: 1rem;">🏢 Organization Ranking</h5>
+                        {% for o in org_ranking %}
+                            <div class="leaderboard-row">
+                                <div class="leaderboard-rank" style="width: 32px; height: 32px; font-size: 0.85rem;">{{ loop.index }}</div>
+                                <div class="flex-grow-1">
+                                    <div style="font-weight: 600;">{{ o.organization }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.8rem;">{{ o.user_count }} members</div>
+                                </div>
+                                <div class="text-end">
+                                    <div style="font-weight: 700; color: var(--primary);">{{ "%.0f"|format(o.total_points) }} pts</div>
+                                    <div style="color: var(--text-muted); font-size: 0.8rem;">{{ "%.1f"|format(o.total_kg) }} kg</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- MONTHLY TOP -->
+            <div class="col-lg-6">
+                <div class="card-custom h-100">
+                    <div class="card-body">
+                        <h5 style="font-weight: 700; margin-bottom: 1rem;">🌟 Monthly Top Performers</h5>
+                        {% for u in monthly_top %}
+                            <div class="leaderboard-row">
+                                <div class="leaderboard-rank" style="width: 32px; height: 32px; font-size: 0.85rem;">{{ loop.index }}</div>
+                                <div class="flex-grow-1">
+                                    <div style="font-weight: 600;">{{ u.full_name }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.8rem;">{{ u.organization }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div style="font-weight: 700; color: var(--primary);">{{ u.month_points }} pts</div>
+                                    <div style="color: var(--text-muted); font-size: 0.8rem;">{{ u.month_kg }} kg</div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="text-center py-3" style="color: var(--text-muted);">No data for this month</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DEPARTMENT RANKING -->
+        <div class="card-custom mt-4">
+            <div class="card-body">
+                <h5 style="font-weight: 700; margin-bottom: 1rem;">🎓 Department Ranking</h5>
+                <div class="table-responsive">
+                    <table class="table-custom w-100">
+                        <thead><tr><th>Rank</th><th>Department</th><th>Organization</th><th>Total Recycled</th><th>Points</th></tr></thead>
+                        <tbody>
+                            {% for d in dept_ranking %}
+                                <tr>
+                                    <td><strong>#{{ loop.index }}</strong></td>
+                                    <td>{{ d.department }}</td>
+                                    <td>{{ d.organization }}</td>
+                                    <td>{{ "%.1f"|format(d.total_kg) }} kg</td>
+                                    <td><strong style="color: var(--primary);">{{ "%.0f"|format(d.total_points) }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

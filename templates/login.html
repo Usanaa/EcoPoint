@@ -1,0 +1,35 @@
+{% extends "auth_base.html" %}
+{% block title %}Login{% endblock %}
+{% block auth_header %}
+    <h2>Welcome Back</h2>
+    <p class="auth-subtitle">Sign in to continue your green journey</p>
+{% endblock %}
+{% block auth_content %}
+<form method="POST">
+    <div class="form-floating-custom">
+        <label>Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+    </div>
+    <div class="form-floating-custom">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="remember">
+            <label class="form-check-label" for="remember" style="font-size: 0.9rem;">Remember me</label>
+        </div>
+        <a href="{{ url_for('forgot_password') }}" style="font-size: 0.9rem;">Forgot password?</a>
+    </div>
+    <button type="submit" class="btn btn-primary-custom w-100">Sign In</button>
+    <div class="text-center mt-3" style="color: var(--text-muted); font-size: 0.9rem;">
+        Don't have an account? <a href="{{ url_for('register') }}">Create one</a>
+    </div>
+    <hr style="border-color: var(--border);">
+    <div class="text-center" style="font-size: 0.85rem; color: var(--text-muted);">
+        <strong>Demo Credentials:</strong><br>
+        Admin: admin@ecopoints.com / admin123<br>
+        User: arjun@gvc.edu / user123
+    </div>
+</form>
+{% endblock %}

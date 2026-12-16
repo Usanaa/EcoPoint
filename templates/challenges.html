@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Challenges{% endblock %}
+{% block content %}
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-leaf"></i> EcoPoints</div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('dashboard') }}"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="{{ url_for('submit_recycling') }}"><span class="icon">♻️</span> Submit Recycling</a></li>
+            <li><a href="{{ url_for('my_submissions') }}"><span class="icon">📦</span> My Submissions</a></li>
+            <li><a href="{{ url_for('points_history') }}"><span class="icon">💰</span> Points History</a></li>
+            <li><a href="{{ url_for('rewards_store') }}"><span class="icon">🎁</span> Rewards Store</a></li>
+            <li><a href="{{ url_for('leaderboard') }}"><span class="icon">🏆</span> Leaderboard</a></li>
+            <li><a href="{{ url_for('challenges') }}" class="active"><span class="icon">🎯</span> Challenges</a></li>
+            <li><a href="{{ url_for('profile') }}"><span class="icon">👤</span> Profile</a></li>
+            <li><a href="{{ url_for('logout') }}"><span class="icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>🎯 Challenges</h1>
+            <div class="breadcrumb-text">Complete challenges to earn bonus EcoPoints</div>
+        </div>
+
+        <div class="row g-4">
+            {% for c in challenges %}
+                <div class="col-md-6">
+                    <div class="card-custom h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge-custom {% if c.type == 'daily' %}badge-approved{% elif c.type == 'weekly' %}badge-pending{% else %}badge-rejected{% endif %}">{{ c.type|upper }}</span>
+                                <span style="color: var(--text-muted); font-size: 0.8rem;">Ends: {{ c.end_date }}</span>
+                            </div>
+                            <h4 style="font-weight: 700;">{{ c.title }}</h4>
+                            <p style="color: var(--text-secondary);">{{ c.description }}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    <div style="color: var(--text-muted); font-size: 0.85rem;">Target</div>
+                                    <strong>{{ c.target_kg }} kg</strong>
+                                </div>
+                                <div class="text-end">
+                                    <div style="color: var(--text-muted); font-size: 0.85rem;">Reward</div>
+                                    <strong style="color: var(--primary);">{{ c.reward_points }} pts</strong>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary-custom w-100 mt-3">Participate</button>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12"><p class="text-center py-4">No active challenges right now.</p></div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

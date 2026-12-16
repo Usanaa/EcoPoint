@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My Submissions{% endblock %}
+{% block content %}
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-leaf"></i> EcoPoints</div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('dashboard') }}"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="{{ url_for('submit_recycling') }}"><span class="icon">♻️</span> Submit Recycling</a></li>
+            <li><a href="{{ url_for('my_submissions') }}" class="active"><span class="icon">📦</span> My Submissions</a></li>
+            <li><a href="{{ url_for('points_history') }}"><span class="icon">💰</span> Points History</a></li>
+            <li><a href="{{ url_for('rewards_store') }}"><span class="icon">🎁</span> Rewards Store</a></li>
+            <li><a href="{{ url_for('leaderboard') }}"><span class="icon">🏆</span> Leaderboard</a></li>
+            <li><a href="{{ url_for('profile') }}"><span class="icon">👤</span> Profile</a></li>
+            <li><a href="{{ url_for('logout') }}"><span class="icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>My Submissions</h1>
+            <div class="breadcrumb-text">Track all your recycling submissions</div>
+        </div>
+
+        <div class="card-custom">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table-custom w-100">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Weight</th>
+                                <th>Location</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Points</th>
+                                <th>QR</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in submissions %}
+                                <tr>
+                                    <td><span style="font-size: 1.2rem;">{{ s.category_icon }}</span> {{ s.category_name }}</td>
+                                    <td><strong>{{ s.weight_kg }} kg</strong></td>
+                                    <td>{{ s.location }}</td>
+                                    <td>{{ s.created_at[:10] }}</td>
+                                    <td><span class="badge-custom badge-{{ s.status|lower }}">{{ s.status }}</span></td>
+                                    <td>{% if s.points_awarded > 0 %}<strong style="color: var(--primary);">+{{ s.points_awarded }}</strong>{% else %}-{% endif %}</td>
+                                    <td><code style="font-size: 0.8rem;">{{ s.qr_code }}</code></td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="7" class="text-center py-4" style="color: var(--text-muted);">No submissions yet. <a href="{{ url_for('submit_recycling') }}">Submit your first recycling!</a></td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

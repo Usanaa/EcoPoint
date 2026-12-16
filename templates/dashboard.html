@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-leaf"></i> EcoPoints</div>
+        <ul class="sidebar-nav">
+            <li><a href="{{ url_for('dashboard') }}" class="active"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="{{ url_for('submit_recycling') }}"><span class="icon">♻️</span> Submit Recycling</a></li>
+            <li><a href="{{ url_for('my_submissions') }}"><span class="icon">📦</span> My Submissions</a></li>
+            <li><a href="{{ url_for('points_history') }}"><span class="icon">💰</span> Points History</a></li>
+            <li><a href="{{ url_for('rewards_store') }}"><span class="icon">🎁</span> Rewards Store</a></li>
+            <li><a href="{{ url_for('leaderboard') }}"><span class="icon">🏆</span> Leaderboard</a></li>
+            <li><a href="{{ url_for('challenges') }}"><span class="icon">🎯</span> Challenges</a></li>
+            <li><a href="{{ url_for('profile') }}"><span class="icon">👤</span> Profile</a></li>
+            <li><a href="{{ url_for('change_password') }}"><span class="icon">🔒</span> Change Password</a></li>
+            <li><a href="{{ url_for('contact') }}"><span class="icon">💬</span> Support</a></li>
+            <li><a href="{{ url_for('logout') }}"><span class="icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 style="font-weight: 800; margin: 0;">Welcome back, {{ user.full_name.split()[0] }}! 👋</h1>
+                <p style="color: var(--text-muted); margin: 0;">Here's your recycling overview</p>
+            </div>
+            <button class="btn d-lg-none" onclick="toggleSidebar()" style="background: var(--bg-secondary);"><i class="fas fa-bars"></i></button>
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon">💎</div>
+                    <div class="stat-value">{{ "%.0f"|format(user.eco_points) }}</div>
+                    <div class="stat-label">EcoPoints</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon">♻️</div>
+                    <div class="stat-value">{{ "%.1f"|format(user.total_recycled_kg) }} kg</div>
+                    <div class="stat-label">Total Recycled</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-value">{{ user.streak }}</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon">🏅</div>
+                    <div class="stat-value">{{ achievements|length }}</div>
+                    <div class="stat-label">Achievements</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 style="font-weight: 700; margin: 0;">Monthly Recycling</h5>
+                            <span class="badge-custom badge-approved">Last 6 months</span>
+                        </div>
+                        <div style="height: 300px;">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <h5 style="font-weight: 700; margin-bottom: 1rem;">Category Breakdown</h5>
+                        <div style="height: 300px;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORY STATS -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="font-size: 2.5rem;">🧴</div>
+                            <div>
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">Plastic</div>
+                                <div style="font-weight: 700; font-size: 1.5rem;">{{ "%.1f"|format(user.plastic_kg) }} kg</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="font-size: 2.5rem;">📄</div>
+                            <div>
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">Paper</div>
+                                <div style="font-weight: 700; font-size: 1.5rem;">{{ "%.1f"|format(user.paper_kg) }} kg</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-custom">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="font-size: 2.5rem;">💻</div>
+                            <div>
+                                <div style="color: var(--text-muted); font-size: 0.85rem;">E-Waste</div>
+                                <div style="font-weight: 700; font-size: 1.5rem;">{{ "%.1f"|format(user.ewaste_kg) }} kg</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ENVIRONMENTAL IMPACT + RECENT + REWARDS -->
+        <div class="row g-3">
+            <div class="col-lg-4">
+                <div class="card-custom h-100">
+                    <div class="card-body">
+                        <h5 style="font-weight: 700; margin-bottom: 1rem;">🌍 Environmental Impact</h5>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span style="font-size: 0.9rem;">CO₂ Saved</span>
+                                <strong>{{ co2_saved }} kg</strong>
+                            </div>
+                            <div class="progress-custom"><div class="progress-bar-custom" style="width: {{ [co2_saved * 2, 100]|min }}%;"></div></div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span style="font-size: 0.9rem;">Trees Saved</span>
+                                <strong>{{ trees_saved }}</strong>
+                            </div>
+                            <div class="progress-custom"><div class="progress-bar-custom" style="width: {{ [trees_saved * 10, 100]|min }}%;"></div></div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span style="font-size: 0.9rem;">Energy Saved</span>
+                                <strong>{{ energy_saved }} kWh</strong>
+                            </div>
+                            <div class="progress-custom"><div class="progress-bar-custom" style="width: {{ [energy_saved, 100]|min }}%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card-custom h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 style="font-weight: 700; margin: 0;">Recent Activity</h5>
+                            <a href="{{ url_for('my_submissions') }}" style="font-size: 0.85rem;">View all →</a>
+                        </div>
+                        {% for s in recent %}
+                            <div class="d-flex gap-2 mb-3 align-items-center">
+                                <div style="font-size: 1.5rem;">{{ s.category_icon }}</div>
+                                <div class="flex-grow-1">
+                                    <div style="font-weight: 600; font-size: 0.9rem;">{{ s.category_name }}</div>
+                                    <div style="color: var(--text-muted); font-size: 0.8rem;">{{ s.weight_kg }} kg · {{ s.created_at[:10] }}</div>
+                                </div>
+                                <span class="badge-custom badge-{{ s.status|lower }}">{{ s.status }}</span>
+                            </div>
+                        {% else %}
+                            <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;">No activity yet</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card-custom h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 style="font-weight: 700; margin: 0;">Available Rewards</h5>
+                            <a href="{{ url_for('rewards_store') }}" style="font-size: 0.85rem;">View all →</a>
+                        </div>
+                        {% for r in rewards %}
+                            <div class="d-flex gap-2 mb-3 align-items-center">
+                                <div style="width: 40px; height: 40px; background: var(--gradient-soft); border-radius: 10px; display: flex; align-items: center; justify-content: center;">🎁</div>
+                                <div class="flex-grow-1">
+                                    <div style="font-weight: 600; font-size: 0.9rem;">{{ r.name }}</div>
+                                    <div style="color: var(--primary); font-weight: 700; font-size: 0.85rem;">{{ r.points_cost }} pts</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACHIEVEMENTS -->
+        {% if achievements %}
+        <div class="card-custom mt-4">
+            <div class="card-body">
+                <h5 style="font-weight: 700; margin-bottom: 1rem;">🏅 Your Achievements</h5>
+                <div>
+                    {% for a in achievements %}
+                        <div class="achievement-badge">
+                            <div class="badge-icon">🏆</div>
+                            <div>
+                                <div style="font-weight: 600;">{{ a.badge_name }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ a.description }}</div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    window.monthlyData = {
+        labels: [{% for m in monthly %}'{{ m.month }}',{% endfor %}],
+        values: [{% for m in monthly %}{{ m.total_kg }},{% endfor %}]
+    };
+    window.categoryData = {
+        labels: [{% for b in breakdown %}'{{ b.name }}',{% endfor %}],
+        values: [{% for b in breakdown %}{{ b.total_kg }},{% endfor %}]
+    };
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}FAQ{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="section-title">Frequently Asked Questions</h1>
+            <p class="section-subtitle">Everything you need to know about EcoPoints</p>
+        </div>
+        <div class="accordion" id="faqAccordion">
+            {% set faqs = [
+                ('What is EcoPoints?', 'EcoPoints is a reward-based sustainability platform that encourages recycling. Users earn points by submitting recyclable materials and can redeem them for eco-friendly products.'),
+                ('How do I earn EcoPoints?', 'Submit recyclable materials through the platform. Each submission is verified, and points are awarded based on the category and weight of the recycled material.'),
+                ('What materials can I recycle?', 'We accept plastic, paper, cardboard, glass, metal, e-waste, batteries, and textile waste. Each category has different point values.'),
+                ('How are points calculated?', 'Points are calculated based on the weight of the recycled material and its category. For example, e-waste earns more points per kg than paper. Bonuses are given for large submissions.'),
+                ('How do I redeem my points?', 'Visit the Rewards Store from your dashboard. Choose from eco-friendly products, vouchers, plants, and certificates. Points are deducted upon redemption.'),
+                ('What are challenges?', 'Challenges are time-bound goals (daily, weekly, monthly) that offer bonus points when completed. They help you stay motivated and earn extra rewards.'),
+                ('How does the leaderboard work?', 'The leaderboard ranks users by their total EcoPoints. You can also view rankings by organization, department, and monthly performance.'),
+                ('Is my data secure?', 'Yes. We use secure password hashing, role-based authentication, and encrypted sessions. Your personal information is protected and never shared.')
+            ] %}
+            {% for q, a in faqs %}
+                <div class="card-custom mb-3">
+                    <div class="card-body">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}" style="background: transparent; color: var(--text); font-weight: 600; box-shadow: none;">
+                            {{ q }}
+                        </button>
+                        <div id="faq{{ loop.index }}" class="collapse" data-bs-parent="#faqAccordion">
+                            <div class="pt-3" style="color: var(--text-secondary);">{{ a }}</div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

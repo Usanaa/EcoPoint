@@ -1,0 +1,13 @@
+{% extends "auth_base.html" %}
+{% block title %}Verify Email{% endblock %}
+{% block auth_header %}
+    <h2>Verify Your Email</h2>
+    <p class="auth-subtitle">Check your inbox for the verification link</p>
+{% endblock %}
+{% block auth_content %}
+<div class="text-center">
+    <div style="font-size: 5rem; color: var(--primary);">📧</div>
+    <p style="color: var(--text-secondary);">We've sent a verification link to your email address. Please check your inbox and click the link to verify your account.</p>
+    <a href="{{ url_for('login') }}" class="btn btn-primary-custom mt-3">Continue to Login</a>
+</div>
+{% endblock %}
